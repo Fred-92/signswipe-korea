@@ -14,12 +14,23 @@ val releaseStoreFile = providers.environmentVariable("SIGNING_STORE_FILE")
 val releaseStorePassword = providers.environmentVariable("SIGNING_STORE_PASSWORD")
 val releaseKeyAlias = providers.environmentVariable("SIGNING_KEY_ALIAS")
 val releaseKeyPassword = providers.environmentVariable("SIGNING_KEY_PASSWORD")
-val hasReleaseSigning = listOf(
-    releaseStoreFile,
-    releaseStorePassword,
-    releaseKeyAlias,
-    releaseKeyPassword,
-).all { it.isPresent }
+val releaseSigningInputs = mapOf(
+    "SIGNING_STORE_FILE" to releaseStoreFile,
+    "SIGNING_STORE_PASSWORD" to releaseStorePassword,
+    "SIGNING_KEY_ALIAS" to releaseKeyAlias,
+    "SIGNING_KEY_PASSWORD" to releaseKeyPassword,
+)
+val configuredReleaseSigningInputs = releaseSigningInputs.filterValues { it.isPresent }
+
+check(configuredReleaseSigningInputs.isEmpty() || configuredReleaseSigningInputs.size == releaseSigningInputs.size) {
+    val missing = (releaseSigningInputs.keys - configuredReleaseSigningInputs.keys).sorted()
+    "Release signing is partially configured. Missing: ${missing.joinToString()}."
+}
+check(configuredReleaseSigningInputs.values.none { it.orNull.isNullOrBlank() }) {
+    "Release signing environment variables must not be blank."
+}
+
+val hasReleaseSigning = configuredReleaseSigningInputs.isNotEmpty()
 
 android {
     namespace = "com.signswipe.korea"

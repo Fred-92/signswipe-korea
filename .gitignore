@@ -1,5 +1,6 @@
 # Generated document preview and visual-QA artifacts
 work/rendered*/
+work/typecast-audio/
 
 # Local runtime noise
 .DS_Store

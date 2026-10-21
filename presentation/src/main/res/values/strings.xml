@@ -1,0 +1,20 @@
+<resources>
+    <string name="app_name">SignSwipe Korea</string>
+    <string name="home">Home</string><string name="review">Review</string><string name="scan">Scan</string><string name="me">Me</string>
+    <string name="hello">Annyeong!</string><string name="ready">Ready to read Korea?</string>
+    <string name="explore_decks">Explore decks</string><string name="todays_pick">Today’s pick</string>
+    <string name="start">Start</string><string name="cards_per_session">%1$d photo cards · 7–8 per session</string>
+    <string name="deck_food">Food &amp; dining</string><string name="deck_daily">Daily life</string><string name="deck_transit">Getting around</string><string name="deck_safety">Health &amp; safety</string>
+    <string name="review_saved">Review saved signs</string><string name="nothing_review">Nothing to review yet</string><string name="nothing_review_body">Swipe left on unfamiliar signs and they’ll appear here.</string>
+    <string name="what_mean">What does this mean?</string><string name="question_hint">Decide from the photo before checking the answer.</string>
+    <string name="dont_know">I don’t know</string><string name="know_it">I know it</string><string name="undo">Undo</string>
+    <string name="word_parts">WORD PARTS</string><string name="when_see">WHEN YOU’LL SEE IT</string><string name="example">EXAMPLE</string>
+    <string name="save_continue">Save to review &amp; continue</string><string name="play">Play Korean pronunciation</string>
+    <string name="session_complete">Session complete</string><string name="nice_work">Nice work. Your review deck is ready.</string><string name="known">Known</string><string name="to_review">To review</string><string name="back_home">Back to home</string>
+    <string name="scan_title">Scan a Korean sign</string><string name="scan_body">Choose a photo or use the camera. Images are processed only on this device.</string><string name="gallery">Gallery</string><string name="camera">Camera</string><string name="demo_scan">Demo scan</string><string name="scanning">Reading Korean text…</string><string name="save_review">Save to review</string><string name="confidence">%1$d%% confidence</string>
+    <string name="profile">Your learning</string><string name="learned">Learned</string><string name="day_streak">Day streak</string><string name="weekly_activity">Weekly activity</string>
+    <string name="interface_language">Interface language</string><string name="english">English</string><string name="japanese">日本語</string><string name="slow_pronunciation">Slow pronunciation</string><string name="reduce_motion">Reduce motion</string><string name="typecast_voice">Typecast Korean voice · offline</string><string name="reset_data">Reset learning data</string>
+    <string name="account">Optional account</string><string name="sign_in">Sign in anonymously</string><string name="sign_out">Sign out</string><string name="sync_now">Sync now</string>
+    <string name="onboarding_title">Learn the signs you’ll actually see.</string><string name="onboarding_body">Swipe through real Korean signs, hear the pronunciation, and save unfamiliar words for review.</string><string name="begin">Begin learning</string><string name="skip">Skip</string>
+    <string name="close">Close</string><string name="report">Report this card</string><string name="permission_needed">Camera permission is needed to photograph a sign.</string>
+</resources>

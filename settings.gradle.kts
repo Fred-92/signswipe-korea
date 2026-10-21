@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "SignSwipeKorea"
-include(":app")
+include(":domain", ":application", ":adapters", ":presentation", ":app")

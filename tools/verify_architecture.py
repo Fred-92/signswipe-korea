@@ -13,6 +13,7 @@ FORBIDDEN = {
     "presentation": {"adapters", "app"},
 }
 PROJECT_REFERENCE = re.compile(r"project\(\s*[\"']:(?P<module>[a-zA-Z0-9_-]+)[\"']\s*\)")
+ANDROID_IMPORT = re.compile(r"^import\s+(android|androidx)\.", re.MULTILINE)
 
 
 def dependencies_for(module: str) -> set[str]:
@@ -23,11 +24,17 @@ def dependencies_for(module: str) -> set[str]:
 
 
 def main() -> int:
+    missing_modules = [module for module in (*FORBIDDEN.keys(), "app") if not (ROOT / module / "build.gradle.kts").exists()]
     violations = [
         f":{source} must not depend on :{target}"
         for source, forbidden_targets in FORBIDDEN.items()
         for target in sorted(dependencies_for(source) & forbidden_targets)
     ]
+    for module in ("domain", "application"):
+        for source in (ROOT / module / "src").glob("**/*.kt"):
+            if ANDROID_IMPORT.search(source.read_text(encoding="utf-8")):
+                violations.append(f":{module} must not import Android APIs: {source.relative_to(ROOT)}")
+    violations.extend(f"Required architecture module is missing: :{module}" for module in missing_modules)
     if violations:
         print("Architecture dependency violations:", file=sys.stderr)
         print("\n".join(violations), file=sys.stderr)

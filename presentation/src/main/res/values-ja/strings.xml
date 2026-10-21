@@ -1,0 +1,20 @@
+<resources>
+    <string name="app_name">SignSwipe Korea</string>
+    <string name="home">ホーム</string><string name="review">復習</string><string name="scan">スキャン</string><string name="me">マイページ</string>
+    <string name="hello">アンニョン！</string><string name="ready">韓国の街を読んでみよう</string>
+    <string name="explore_decks">デッキを選ぶ</string><string name="todays_pick">今日のおすすめ</string>
+    <string name="start">始める</string><string name="cards_per_session">写真カード%1$d枚・1回7〜8枚</string>
+    <string name="deck_food">グルメ</string><string name="deck_daily">日常生活</string><string name="deck_transit">交通</string><string name="deck_safety">健康・安全</string>
+    <string name="review_saved">保存した看板を復習</string><string name="nothing_review">復習カードはまだありません</string><string name="nothing_review_body">分からない看板を左へスワイプすると、ここに保存できます。</string>
+    <string name="what_mean">どんな意味でしょう？</string><string name="question_hint">答えを見る前に写真から考えてみましょう。</string>
+    <string name="dont_know">分からない</string><string name="know_it">分かる</string><string name="undo">元に戻す</string>
+    <string name="word_parts">ことばの構成</string><string name="when_see">見かける場面</string><string name="example">例文</string>
+    <string name="save_continue">復習に保存して次へ</string><string name="play">韓国語の発音を再生</string>
+    <string name="session_complete">セッション完了</string><string name="nice_work">お疲れさまでした。復習デッキを確認できます。</string><string name="known">分かった</string><string name="to_review">復習する</string><string name="back_home">ホームへ戻る</string>
+    <string name="scan_title">韓国語の看板をスキャン</string><string name="scan_body">写真を選ぶかカメラを使います。画像は端末内だけで処理されます。</string><string name="gallery">写真を選ぶ</string><string name="camera">カメラ</string><string name="demo_scan">デモ</string><string name="scanning">韓国語を読み取っています…</string><string name="save_review">復習に保存</string><string name="confidence">信頼度 %1$d%%</string>
+    <string name="profile">学習状況</string><string name="learned">学習した数</string><string name="day_streak">連続日数</string><string name="weekly_activity">今週の学習</string>
+    <string name="interface_language">表示言語</string><string name="english">English</string><string name="japanese">日本語</string><string name="slow_pronunciation">ゆっくり発音</string><string name="reduce_motion">動きを減らす</string><string name="typecast_voice">Typecast 韓国語音声・オフライン</string><string name="reset_data">学習データを初期化</string>
+    <string name="account">任意のアカウント</string><string name="sign_in">匿名でログイン</string><string name="sign_out">ログアウト</string><string name="sync_now">今すぐ同期</string>
+    <string name="onboarding_title">街で本当に見る韓国語を学ぼう。</string><string name="onboarding_body">実際の看板をスワイプし、発音を聞き、分からない単語を復習に保存できます。</string><string name="begin">学習を始める</string><string name="skip">スキップ</string>
+    <string name="close">閉じる</string><string name="report">このカードを報告</string><string name="permission_needed">看板を撮影するにはカメラ権限が必要です。</string>
+</resources>

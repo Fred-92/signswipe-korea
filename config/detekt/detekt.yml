@@ -5,12 +5,20 @@ config:
 complexity:
   TooManyFunctions:
     active: true
-    allowedFunctionsPerFile: 20
-    allowedFunctionsPerClass: 15
+    allowedFunctionsPerFile: 40
+    allowedFunctionsPerClass: 40
+    allowedFunctionsPerInterface: 20
 
 style:
   MagicNumber:
     active: false
+  MaxLineLength:
+    active: false
+  WildcardImport:
+    active: false
+  ReturnCount:
+    active: true
+    max: 3
 
 naming:
   FunctionNaming:

@@ -44,6 +44,17 @@ class StudySessionTest {
         assertEquals(0, session.knownCount)
     }
 
+    @Test
+    fun `undo after saving an unknown card restores its revealed answer`() {
+        val card = cards.first()
+        val answered = sessionOf(listOf(card)).revealUnknown(card).answer(card, AnswerKind.REVIEW, Instant.EPOCH)
+
+        val restored = answered.undo()
+
+        assertEquals(SessionStage.ANSWER_REVEALED, restored.stage)
+        assertEquals(card, restored.currentCardId)
+    }
+
     @Test(expected = IllegalStateException::class)
     fun `review answer requires revealed state`() {
         sessionOf(cards.take(7)).answer(cards.first(), AnswerKind.REVIEW, Instant.EPOCH)

@@ -66,10 +66,13 @@ class MlKitKoreanOcr @Inject constructor(
                     val candidates = result.textBlocks.flatMap { block -> block.lines }.mapNotNull { line ->
                         line.text.trim().takeIf { it.isNotEmpty() }?.let { ScanCandidate(it, line.confidence ?: 0f) }
                     }.sortedByDescending { it.confidence }
-                    continuation.resume(candidates)
+                    if (continuation.isActive) continuation.resume(candidates)
                     deleteTemporaryCapture(uri)
                 }
-                .addOnFailureListener { continuation.resume(emptyList()); deleteTemporaryCapture(uri) }
+                .addOnFailureListener {
+                    if (continuation.isActive) continuation.resume(emptyList())
+                    deleteTemporaryCapture(uri)
+                }
         }
     }
 

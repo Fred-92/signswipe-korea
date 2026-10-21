@@ -25,7 +25,7 @@ class StudyService(
     suspend fun resume(): StudySession? = store.activeSession()
 
     suspend fun startReview(sessionId: String = randomizer.id()): Result<StudySession> = runCatching {
-        val ids = store.reviewIds().toList()
+        val ids = store.dueReviewIds().toList()
         require(ids.isNotEmpty()) { "Review queue is empty" }
         val session = SessionFactory(randomizer).create(DeckId("review"), ids, sessionId, clock.now())
         store.saveSession(session)
@@ -41,7 +41,7 @@ class StudyService(
 
     suspend fun answerKnown(sessionId: String, cardId: CardId): Result<StudySession> = mutate(sessionId) {
         val updated = it.answer(cardId, AnswerKind.KNOWN, clock.now())
-        store.commitAnswer(updated, cardId, reviewActive = if (it.deckId.value == "review") false else null)
+        store.commitAnswer(updated, cardId, reviewActive = if (it.deckId.value == "review") true else null)
         events.track("card_known")
         updated
     }

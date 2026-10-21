@@ -1,6 +1,8 @@
 package com.signswipe.korea.adapters.storage
 
 import androidx.room.*
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
 
 @Entity(tableName = "study_session")
@@ -15,6 +17,11 @@ data class SessionEntity(
     val undoStage: String?,
     val undoAttempts: String?,
     val previousReviewActive: Boolean?,
+    val previousReviewAddedAtEpochMillis: Long?,
+    val previousReviewDueDate: String?,
+    val previousReviewIntervalDays: Int?,
+    val previousReviewRepetitions: Int?,
+    val previousReviewLapses: Int?,
     val startedAtEpochMillis: Long,
 )
 
@@ -24,6 +31,9 @@ data class ReviewEntity(
     val active: Boolean,
     val addedAtEpochMillis: Long,
     val dueDate: String,
+    val intervalDays: Int = 1,
+    val repetitions: Int = 0,
+    val lapses: Int = 0,
 )
 
 @Entity(tableName = "progress_daily")
@@ -51,6 +61,15 @@ interface StudyDao {
 
     @Query("SELECT * FROM review_entry WHERE active = 1")
     suspend fun review(): List<ReviewEntity>
+
+    @Query("SELECT * FROM review_entry WHERE active = 1 AND dueDate <= :today ORDER BY dueDate, addedAtEpochMillis")
+    fun observeDueReview(today: String): Flow<List<ReviewEntity>>
+
+    @Query("SELECT * FROM review_entry WHERE active = 1 AND dueDate <= :today")
+    suspend fun dueReview(today: String): List<ReviewEntity>
+
+    @Query("SELECT * FROM review_entry WHERE cardId = :cardId")
+    suspend fun reviewEntry(cardId: String): ReviewEntity?
 
     @Query("SELECT active FROM review_entry WHERE cardId = :cardId")
     suspend fun reviewActive(cardId: String): Boolean?
@@ -82,9 +101,22 @@ interface StudyDao {
 
 @Database(
     entities = [SessionEntity::class, ReviewEntity::class, ProgressEntity::class],
-    version = 1,
+    version = 2,
     exportSchema = true,
 )
 abstract class SignSwipeDatabase : RoomDatabase() {
     abstract fun studyDao(): StudyDao
+}
+
+val MIGRATION_1_2 = object : Migration(1, 2) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE study_session ADD COLUMN previousReviewAddedAtEpochMillis INTEGER")
+        db.execSQL("ALTER TABLE study_session ADD COLUMN previousReviewDueDate TEXT")
+        db.execSQL("ALTER TABLE study_session ADD COLUMN previousReviewIntervalDays INTEGER")
+        db.execSQL("ALTER TABLE study_session ADD COLUMN previousReviewRepetitions INTEGER")
+        db.execSQL("ALTER TABLE study_session ADD COLUMN previousReviewLapses INTEGER")
+        db.execSQL("ALTER TABLE review_entry ADD COLUMN intervalDays INTEGER NOT NULL DEFAULT 1")
+        db.execSQL("ALTER TABLE review_entry ADD COLUMN repetitions INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("ALTER TABLE review_entry ADD COLUMN lapses INTEGER NOT NULL DEFAULT 0")
+    }
 }

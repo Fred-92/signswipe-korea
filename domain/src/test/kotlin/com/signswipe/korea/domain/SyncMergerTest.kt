@@ -38,4 +38,20 @@ class SyncMergerTest {
         assertTrue(result.clockSkewDetected)
         assertEquals(settings, result.envelope.settings)
     }
+
+    @Test
+    fun `merge is commutative even when a duplicated event id has conflicting payloads`() {
+        val left = SyncEnvelope(
+            attempts = listOf(SyncAttempt("same", "device-a", CardId("cafe"), AnswerKind.KNOWN, now)),
+        )
+        val right = SyncEnvelope(
+            attempts = listOf(SyncAttempt("same", "device-z", CardId("market"), AnswerKind.REVIEW, now)),
+        )
+
+        val forward = SyncMerger().merge(left, right, now).envelope
+        val backward = SyncMerger().merge(right, left, now).envelope
+
+        assertEquals(forward, backward)
+        assertEquals("device-z", forward.attempts.single().deviceId)
+    }
 }

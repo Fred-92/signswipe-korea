@@ -17,4 +17,13 @@
     <string name="account">Optional account</string><string name="sign_in">Sign in anonymously</string><string name="sign_out">Sign out</string><string name="sync_now">Sync now</string>
     <string name="onboarding_title">Learn the signs you’ll actually see.</string><string name="onboarding_body">Swipe through real Korean signs, hear the pronunciation, and save unfamiliar words for review.</string><string name="begin">Begin learning</string><string name="skip">Skip</string>
     <string name="close">Close</string><string name="report">Report this card</string><string name="permission_needed">Camera permission is needed to photograph a sign.</string>
+    <string name="learned_summary">%1$d signs learned</string><string name="streak_review_summary">%1$d day streak · %2$d to review</string>
+    <string name="lesson_summary">%1$s · %2$d cards</string><string name="swipe_known">I KNOW IT</string><string name="swipe_show">SHOW ME</string>
+    <string name="a11y_sign">Korean street sign, %1$s</string><string name="a11y_known">I know it</string><string name="a11y_show">Show me</string>
+    <string name="reset_explanation">This removes sessions, review cards, progress and settings from this device.</string>
+    <string name="review_due">Review %1$d due signs</string><string name="review_due_later">Saved. No signs are due today.</string>
+    <string name="audio_unavailable">Pronunciation audio is unavailable.</string><string name="scan_empty">No Korean text was found. Try a clearer photo.</string>
+    <string name="scan_saved">Saved to your review deck.</string><string name="scan_unmatched">This word is not in the starter deck yet.</string>
+    <string name="auth_failed">Could not sign in. Try again.</string><string name="sync_failed">Could not sync. Your local progress is safe.</string>
+    <string name="reset_failed">Could not reset learning data.</string><string name="report_opened">Report menu opened · prototype</string><string name="operation_failed">That didn’t work. Please try again.</string>
 </resources>

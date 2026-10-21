@@ -19,7 +19,9 @@ interface StudyStorePort {
     suspend fun commitAnswer(session: StudySession, reviewCard: CardId?, reviewActive: Boolean? = null)
     suspend fun commitUndo(session: StudySession)
     fun observeReviewIds(): Flow<Set<CardId>>
+    fun observeDueReviewIds(): Flow<Set<CardId>>
     suspend fun reviewIds(): Set<CardId>
+    suspend fun dueReviewIds(): Set<CardId>
     suspend fun addReview(cardId: CardId)
     suspend fun removeReview(cardId: CardId)
     fun observeProgress(): Flow<ProgressSummary>

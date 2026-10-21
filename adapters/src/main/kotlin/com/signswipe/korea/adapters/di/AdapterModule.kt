@@ -7,6 +7,7 @@ import com.signswipe.korea.adapters.platform.*
 import com.signswipe.korea.adapters.settings.DataStoreSettings
 import com.signswipe.korea.adapters.storage.RoomStudyStore
 import com.signswipe.korea.adapters.storage.SignSwipeDatabase
+import com.signswipe.korea.adapters.storage.MIGRATION_1_2
 import com.signswipe.korea.application.*
 import dagger.Binds
 import dagger.Module
@@ -40,6 +41,7 @@ object DatabaseModule {
     @Singleton
     fun database(@ApplicationContext context: Context): SignSwipeDatabase =
         Room.databaseBuilder(context, SignSwipeDatabase::class.java, "signswipe.db")
+            .addMigrations(MIGRATION_1_2)
             .build()
 }
 

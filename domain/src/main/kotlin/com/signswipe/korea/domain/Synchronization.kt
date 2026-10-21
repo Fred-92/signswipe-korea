@@ -36,8 +36,13 @@ data class SyncMergeResult(val envelope: SyncEnvelope, val clockSkewDetected: Bo
 class SyncMerger(private val maximumClockSkew: Duration = Duration.ofMinutes(5)) {
     fun merge(local: SyncEnvelope, remote: SyncEnvelope, serverNow: Instant): SyncMergeResult {
         val attempts = (local.attempts + remote.attempts)
-            .associateBy { it.eventId }
+            .groupBy { it.eventId }
             .values
+            .map { duplicates ->
+                duplicates.maxWith(
+                    compareBy<SyncAttempt>({ it.occurredAt }, { it.deviceId }, { it.cardId.value }, { it.kind.name }),
+                )
+            }
             .sortedWith(compareBy(SyncAttempt::occurredAt, SyncAttempt::eventId))
         val review = (local.review.keys + remote.review.keys).associateWith { cardId ->
             latest(local.review[cardId], remote.review[cardId])

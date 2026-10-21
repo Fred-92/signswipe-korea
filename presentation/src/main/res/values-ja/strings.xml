@@ -17,4 +17,13 @@
     <string name="account">任意のアカウント</string><string name="sign_in">匿名でログイン</string><string name="sign_out">ログアウト</string><string name="sync_now">今すぐ同期</string>
     <string name="onboarding_title">街で本当に見る韓国語を学ぼう。</string><string name="onboarding_body">実際の看板をスワイプし、発音を聞き、分からない単語を復習に保存できます。</string><string name="begin">学習を始める</string><string name="skip">スキップ</string>
     <string name="close">閉じる</string><string name="report">このカードを報告</string><string name="permission_needed">看板を撮影するにはカメラ権限が必要です。</string>
+    <string name="learned_summary">看板を%1$d個学習</string><string name="streak_review_summary">%1$d日連続・復習%2$d個</string>
+    <string name="lesson_summary">%1$s・%2$d枚</string><string name="swipe_known">分かる</string><string name="swipe_show">答えを見る</string>
+    <string name="a11y_sign">韓国の街の看板、%1$s</string><string name="a11y_known">分かる</string><string name="a11y_show">答えを見る</string>
+    <string name="reset_explanation">この端末のセッション、復習カード、進捗、設定を削除します。</string>
+    <string name="review_due">今日の復習 %1$d個</string><string name="review_due_later">保存済みです。今日が期限の看板はありません。</string>
+    <string name="audio_unavailable">発音音声を再生できません。</string><string name="scan_empty">韓国語を検出できませんでした。より鮮明な写真をお試しください。</string>
+    <string name="scan_saved">復習デッキに保存しました。</string><string name="scan_unmatched">この単語はまだ入門デッキにありません。</string>
+    <string name="auth_failed">ログインできませんでした。もう一度お試しください。</string><string name="sync_failed">同期できませんでした。端末内の進捗は保持されています。</string>
+    <string name="reset_failed">学習データを初期化できませんでした。</string><string name="report_opened">報告メニューを開きました（プロトタイプ）</string><string name="operation_failed">操作できませんでした。もう一度お試しください。</string>
 </resources>

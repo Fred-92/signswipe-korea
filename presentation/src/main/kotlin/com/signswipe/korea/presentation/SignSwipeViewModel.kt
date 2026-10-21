@@ -18,6 +18,7 @@ data class AppUiState(
     val decks: List<Deck> = emptyList(),
     val progress: ProgressSummary = ProgressSummary(),
     val reviewCards: List<SignCard> = emptyList(),
+    val dueReviewCount: Int = 0,
     val settings: UserSettings = UserSettings(),
     val session: StudySession? = null,
     val cardStack: List<SignCard> = emptyList(),
@@ -47,9 +48,17 @@ class SignSwipeViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            combine(settingsPort.settings, store.observeProgress(), store.observeReviewIds()) { settings, progress, review ->
-                Triple(settings, progress, review)
-            }.collectLatest { (settings, progress, reviewIds) ->
+            combine(
+                settingsPort.settings,
+                store.observeProgress(),
+                store.observeReviewIds(),
+                store.observeDueReviewIds(),
+            ) { settings, progress, review, due -> HomeSnapshot(settings, progress, review, due) }
+                .collectLatest { snapshot ->
+                val settings = snapshot.settings
+                val progress = snapshot.progress
+                val reviewIds = snapshot.reviewIds
+                val dueIds = snapshot.dueIds
                 val decks = catalog.decks(settings.locale)
                 val reviewCards = reviewIds.mapNotNull { catalog.card(it, settings.locale) }
                 mutable.update {
@@ -58,6 +67,7 @@ class SignSwipeViewModel @Inject constructor(
                         decks = decks,
                         progress = progress.copy(reviewCount = reviewCards.size),
                         reviewCards = reviewCards,
+                        dueReviewCount = dueIds.size,
                         settings = settings,
                         onboardingVisible = !settings.onboardingCompleted,
                     )
@@ -145,6 +155,7 @@ class SignSwipeViewModel @Inject constructor(
     fun signIn() = viewModelScope.launch { auth.signInAnonymously().onFailure { setMessage("auth_failed") } }
     fun signOut() = viewModelScope.launch { auth.signOut() }
     fun synchronize() = viewModelScope.launch { sync.synchronize().onFailure { setMessage("sync_failed") } }
+    fun reportCard() { setMessage("report_opened") }
     fun consumeMessage() { mutable.update { it.copy(message = null) } }
 
     private fun updateSettings(settings: UserSettings) = viewModelScope.launch { settingsPort.update(settings) }
@@ -173,3 +184,10 @@ class SignSwipeViewModel @Inject constructor(
 
     private fun setMessage(value: String) { mutable.update { it.copy(message = value) } }
 }
+
+private data class HomeSnapshot(
+    val settings: UserSettings,
+    val progress: ProgressSummary,
+    val reviewIds: Set<CardId>,
+    val dueIds: Set<CardId>,
+)

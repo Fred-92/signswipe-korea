@@ -45,6 +45,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import coil3.compose.AsyncImage
 import com.signswipe.korea.domain.*
+import kotlinx.coroutines.delay
 import java.io.File
 import kotlin.math.roundToInt
 
@@ -61,10 +62,21 @@ fun SignSwipeApp(viewModel: SignSwipeViewModel = hiltViewModel()) {
         typography = Typography(titleLarge = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold)),
     ) {
         Surface(Modifier.fillMaxSize().testTag("app_root"), color = Canvas) {
-            if (state.session != null) {
-                LearnScreen(state, viewModel)
-            } else {
-                AppShell(state, viewModel)
+            Box(Modifier.fillMaxSize()) {
+                if (state.session != null) {
+                    LearnScreen(state, viewModel)
+                } else {
+                    AppShell(state, viewModel)
+                }
+                state.message?.let { message ->
+                    Snackbar(
+                        modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(16.dp),
+                    ) { Text(localizedMessage(message)) }
+                    LaunchedEffect(message) {
+                        delay(2_500)
+                        viewModel.consumeMessage()
+                    }
+                }
             }
             if (state.onboardingVisible) Onboarding(viewModel::dismissOnboarding)
         }
@@ -123,8 +135,8 @@ private fun HomeScreen(state: AppUiState, vm: SignSwipeViewModel) {
                 Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(stringResource(R.string.todays_pick), color = Brand, fontWeight = FontWeight.Bold)
-                        Text("${state.progress.learned} signs learned", fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("${state.progress.streakDays} day streak · ${state.progress.reviewCount} to review", color = Color.Gray)
+                        Text(stringResource(R.string.learned_summary, state.progress.learned), fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                        Text(stringResource(R.string.streak_review_summary, state.progress.streakDays, state.progress.reviewCount), color = Color.Gray)
                     }
                     CircularProgressIndicator(
                         progress = { (state.progress.learned % 24) / 24f },
@@ -178,7 +190,7 @@ private fun LearnScreen(state: AppUiState, vm: SignSwipeViewModel) {
         Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = vm::closeLesson) { Text("×", color = Color.White, fontSize = 28.sp) }
             Column(Modifier.weight(1f)) {
-                Text("${session.deckId.value.replaceFirstChar { it.uppercase() }} · ${session.orderedCards.size} cards", color = Color.White, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.lesson_summary, session.deckId.value.replaceFirstChar { it.uppercase() }, session.orderedCards.size), color = Color.White, fontWeight = FontWeight.Bold)
                 LinearProgressIndicator(
                     progress = { session.currentIndex.toFloat() / session.orderedCards.size },
                     modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
@@ -186,7 +198,7 @@ private fun LearnScreen(state: AppUiState, vm: SignSwipeViewModel) {
                     trackColor = Color.White.copy(alpha = .2f),
                 )
             }
-            IconButton(onClick = { }) { Text("···", color = Color.White, fontWeight = FontWeight.Black) }
+            IconButton(onClick = vm::reportCard) { Text("···", color = Color.White, fontWeight = FontWeight.Black) }
         }
         if (current != null) {
             StudyStack(state.cardStack, session.stage, state.settings.reduceMotion, vm, Modifier.weight(1f))
@@ -201,6 +213,19 @@ private fun LearnScreen(state: AppUiState, vm: SignSwipeViewModel) {
         }
     }
     if (session.isComplete) CompleteSheet(session, vm)
+}
+
+@Composable
+private fun localizedMessage(key: String): String = when (key) {
+    "audio_unavailable" -> stringResource(R.string.audio_unavailable)
+    "scan_empty" -> stringResource(R.string.scan_empty)
+    "scan_saved" -> stringResource(R.string.scan_saved)
+    "scan_unmatched" -> stringResource(R.string.scan_unmatched)
+    "auth_failed" -> stringResource(R.string.auth_failed)
+    "sync_failed" -> stringResource(R.string.sync_failed)
+    "reset_failed" -> stringResource(R.string.reset_failed)
+    "report_opened" -> stringResource(R.string.report_opened)
+    else -> stringResource(R.string.operation_failed)
 }
 
 @Composable
@@ -220,6 +245,7 @@ private fun StudyStack(cards: List<SignCard>, stage: SessionStage, reduceMotion:
 @Composable
 private fun DraggableStudyCard(card: SignCard, stage: SessionStage, reduceMotion: Boolean, width: androidx.compose.ui.unit.Dp, vm: SignSwipeViewModel) {
     var dragX by remember(card.id) { mutableFloatStateOf(0f) }
+    val context = LocalContext.current
     val threshold = with(LocalDensity.current) { width.toPx() * .28f }
     Box(
         Modifier.fillMaxSize()
@@ -240,17 +266,17 @@ private fun DraggableStudyCard(card: SignCard, stage: SessionStage, reduceMotion
                 )
             }
             .semantics {
-                contentDescription = "Korean street sign, ${card.korean}"
+                contentDescription = context.getString(R.string.a11y_sign, card.korean)
                 customActions = listOf(
-                    CustomAccessibilityAction("I know it") { vm.answerKnown(); true },
-                    CustomAccessibilityAction("Show me") { vm.revealUnknown(); true },
-                    CustomAccessibilityAction("Play pronunciation") { vm.playAudio(); true },
+                    CustomAccessibilityAction(context.getString(R.string.a11y_known)) { vm.answerKnown(); true },
+                    CustomAccessibilityAction(context.getString(R.string.a11y_show)) { vm.revealUnknown(); true },
+                    CustomAccessibilityAction(context.getString(R.string.play)) { vm.playAudio(); true },
                 )
             },
     ) {
         PhotoCard(card, stage, Modifier.fillMaxSize(), vm)
-        if (dragX > 20) SwipeStamp("I KNOW IT", Brand, Alignment.TopStart)
-        if (dragX < -20) SwipeStamp("SHOW ME", Orange, Alignment.TopEnd)
+        if (dragX > 20) SwipeStamp(stringResource(R.string.swipe_known), Brand, Alignment.TopStart)
+        if (dragX < -20) SwipeStamp(stringResource(R.string.swipe_show), Orange, Alignment.TopEnd)
     }
 }
 
@@ -335,7 +361,15 @@ private fun ReviewScreen(state: AppUiState, vm: SignSwipeViewModel) {
                     }
                 }
             }
-            item { Button(onClick = vm::startReview, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("${stringResource(R.string.review)} ${state.reviewCards.size}") } }
+            item {
+                if (state.dueReviewCount > 0) {
+                    Button(onClick = vm::startReview, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+                        Text(stringResource(R.string.review_due, state.dueReviewCount))
+                    }
+                } else {
+                    Text(stringResource(R.string.review_due_later), color = Color.Gray)
+                }
+            }
         }
     }
 }
@@ -381,21 +415,33 @@ private fun CameraPreview(onCaptured: (String) -> Unit) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     var capture by remember { mutableStateOf<ImageCapture?>(null) }
+    val previewView = remember {
+        PreviewView(context).apply {
+            layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        }
+    }
+    DisposableEffect(lifecycleOwner, previewView) {
+        val future = ProcessCameraProvider.getInstance(context)
+        var disposed = false
+        future.addListener({
+            if (disposed) return@addListener
+            val provider = future.get()
+            val imageCapture = ImageCapture.Builder().build()
+            val preview = Preview.Builder().build().also { it.surfaceProvider = previewView.surfaceProvider }
+            provider.unbindAll()
+            provider.bindToLifecycle(lifecycleOwner, CameraSelector.DEFAULT_BACK_CAMERA, preview, imageCapture)
+            capture = imageCapture
+        }, ContextCompat.getMainExecutor(context))
+        onDispose {
+            disposed = true
+            if (future.isDone) future.get().unbindAll()
+            capture = null
+        }
+    }
     Box(Modifier.fillMaxSize()) {
         androidx.compose.ui.viewinterop.AndroidView(
-            factory = { PreviewView(it).apply { layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT) } },
+            factory = { previewView },
             modifier = Modifier.fillMaxSize(),
-            update = { previewView ->
-                val future = ProcessCameraProvider.getInstance(context)
-                future.addListener({
-                    val provider = future.get()
-                    val imageCapture = ImageCapture.Builder().build()
-                    val preview = Preview.Builder().build().also { it.surfaceProvider = previewView.surfaceProvider }
-                    provider.unbindAll()
-                    provider.bindToLifecycle(lifecycleOwner, CameraSelector.DEFAULT_BACK_CAMERA, preview, imageCapture)
-                    capture = imageCapture
-                }, ContextCompat.getMainExecutor(context))
-            },
         )
         FilledIconButton(
             onClick = {
@@ -450,7 +496,7 @@ private fun MeScreen(state: AppUiState, vm: SignSwipeViewModel) {
     if (resetConfirm) AlertDialog(
         onDismissRequest = { resetConfirm = false },
         title = { Text(stringResource(R.string.reset_data)) },
-        text = { Text("This removes sessions, review cards, progress and settings from this device.") },
+        text = { Text(stringResource(R.string.reset_explanation)) },
         confirmButton = { TextButton({ resetConfirm = false; vm.reset(true) }) { Text(stringResource(R.string.reset_data), color = Color.Red) } },
         dismissButton = { TextButton({ resetConfirm = false }) { Text(stringResource(android.R.string.cancel)) } },
     )

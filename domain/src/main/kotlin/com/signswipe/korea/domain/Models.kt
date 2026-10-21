@@ -125,7 +125,7 @@ data class StudySession(
         val snapshot = checkNotNull(undoSnapshot) { "No answer is available to undo" }
         return copy(
             currentIndex = snapshot.currentIndex,
-            stage = SessionStage.QUESTION,
+            stage = snapshot.stage,
             attempts = snapshot.attempts,
             undoSnapshot = null,
         )

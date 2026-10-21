@@ -48,7 +48,8 @@ class AdapterIntegrationTest {
         store.saveSession(initial)
         val answered = initial.revealUnknown(card).answer(card, AnswerKind.REVIEW, Instant.EPOCH)
         store.commitAnswer(answered, card, true)
-        assertEquals(setOf(card), store.reviewIds())
+        assertEquals("2026-10-22", database.studyDao().reviewEntry(card.value)?.dueDate)
+        assertTrue(store.reviewIds().isEmpty())
 
         store.commitUndo(answered.undo())
 

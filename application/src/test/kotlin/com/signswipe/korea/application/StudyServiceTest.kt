@@ -63,7 +63,9 @@ private class FakeStudyStore : StudyStorePort {
         review.value = previousReview
     }
     override fun observeReviewIds(): Flow<Set<CardId>> = review
+    override fun observeDueReviewIds(): Flow<Set<CardId>> = review
     override suspend fun reviewIds(): Set<CardId> = review.value
+    override suspend fun dueReviewIds(): Set<CardId> = review.value
     override suspend fun addReview(cardId: CardId) { review.value += cardId }
     override suspend fun removeReview(cardId: CardId) { review.value -= cardId }
     override fun observeProgress(): Flow<ProgressSummary> = MutableStateFlow(ProgressSummary())

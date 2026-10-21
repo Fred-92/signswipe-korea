@@ -24,11 +24,21 @@ class RoomStudyStore @Inject constructor(
     override suspend fun activeSession(): StudySession? = dao.activeSession()?.toDomain()
 
     override suspend fun commitAnswer(session: StudySession, reviewCard: CardId?, reviewActive: Boolean?) = database.withTransaction {
-        val previousReviewActive = if (reviewCard != null && reviewActive != null) dao.reviewActive(reviewCard.value) == true else null
-        dao.upsertSession(session.toEntity(previousReviewActive))
+        val previousReview = if (reviewCard != null && reviewActive != null) dao.reviewEntry(reviewCard.value) else null
+        dao.upsertSession(session.toEntity(previousReview, reviewTouched = reviewActive != null))
         if (reviewCard != null && reviewActive == true) {
+            val previousSchedule = previousReview?.toSchedule()
+            val schedule = ReviewScheduler().next(previousSchedule, session.attempts.last().kind, clock.today())
             dao.upsertReview(
-                ReviewEntity(reviewCard.value, true, clock.now().toEpochMilli(), clock.today().plusDays(1).toString()),
+                ReviewEntity(
+                    cardId = reviewCard.value,
+                    active = true,
+                    addedAtEpochMillis = previousReview?.addedAtEpochMillis ?: clock.now().toEpochMilli(),
+                    dueDate = schedule.dueDate.toString(),
+                    intervalDays = schedule.intervalDays,
+                    repetitions = schedule.repetitions,
+                    lapses = schedule.lapses,
+                ),
             )
         }
         if (reviewCard != null && reviewActive == false) dao.deactivateReview(reviewCard.value)
@@ -49,10 +59,8 @@ class RoomStudyStore @Inject constructor(
         val stored = checkNotNull(dao.session(session.id))
         val removedAttempt = stored.toDomain().attempts.last()
         if (stored.previousReviewActive != null) {
-            if (stored.previousReviewActive == true) {
-                dao.upsertReview(
-                    ReviewEntity(removedAttempt.cardId.value, true, clock.now().toEpochMilli(), clock.today().plusDays(1).toString()),
-                )
+            if (stored.previousReviewActive == true && stored.previousReviewDueDate != null) {
+                dao.upsertReview(stored.previousReviewEntity(removedAttempt.cardId))
             } else {
                 dao.deactivateReview(removedAttempt.cardId.value)
             }
@@ -70,14 +78,21 @@ class RoomStudyStore @Inject constructor(
         )
     }
 
-    override fun observeReviewIds(): Flow<Set<CardId>> = dao.observeReview().map { rows -> rows.map { CardId(it.cardId) }.toSet() }
+    override fun observeReviewIds(): Flow<Set<CardId>> = dao.observeReview()
+        .map { rows -> rows.map { CardId(it.cardId) }.toSet() }
+    override fun observeDueReviewIds(): Flow<Set<CardId>> = dao.observeDueReview(clock.today().toString())
+        .map { rows -> rows.map { CardId(it.cardId) }.toSet() }
     override suspend fun reviewIds(): Set<CardId> = dao.review().map { CardId(it.cardId) }.toSet()
+    override suspend fun dueReviewIds(): Set<CardId> = dao.dueReview(clock.today().toString()).map { CardId(it.cardId) }.toSet()
     override suspend fun addReview(cardId: CardId) = dao.upsertReview(
-        ReviewEntity(cardId.value, true, clock.now().toEpochMilli(), clock.today().plusDays(1).toString()),
+        ReviewEntity(cardId.value, true, clock.now().toEpochMilli(), clock.today().toString()),
     )
     override suspend fun removeReview(cardId: CardId) = dao.deactivateReview(cardId.value)
 
-    override fun observeProgress(): Flow<ProgressSummary> = combine(dao.observeProgress(), dao.observeReview()) { rows, review ->
+    override fun observeProgress(): Flow<ProgressSummary> = combine(
+        dao.observeProgress(),
+        dao.observeReview(),
+    ) { rows, review ->
         val learned = rows.sumOf { it.answered }
         val activeDates = rows.filter { it.answered > 0 }.map { LocalDate.parse(it.localDate) }.toSet()
         var streak = 0
@@ -92,7 +107,7 @@ class RoomStudyStore @Inject constructor(
     }
 }
 
-private fun StudySession.toEntity(previousReviewActive: Boolean?) = SessionEntity(
+private fun StudySession.toEntity(previousReview: ReviewEntity?, reviewTouched: Boolean = false) = SessionEntity(
     id = id,
     deckId = deckId.value,
     orderedCardIds = orderedCards.joinToString("|") { it.value },
@@ -102,8 +117,30 @@ private fun StudySession.toEntity(previousReviewActive: Boolean?) = SessionEntit
     undoIndex = undoSnapshot?.currentIndex,
     undoStage = undoSnapshot?.stage?.name,
     undoAttempts = undoSnapshot?.attempts?.joinToString("|") { "${it.cardId.value},${it.kind.name},${it.answeredAt.toEpochMilli()}" },
-    previousReviewActive = previousReviewActive,
+    previousReviewActive = if (reviewTouched) previousReview?.active ?: false else null,
+    previousReviewAddedAtEpochMillis = previousReview?.addedAtEpochMillis,
+    previousReviewDueDate = previousReview?.dueDate,
+    previousReviewIntervalDays = previousReview?.intervalDays,
+    previousReviewRepetitions = previousReview?.repetitions,
+    previousReviewLapses = previousReview?.lapses,
     startedAtEpochMillis = startedAt.toEpochMilli(),
+)
+
+private fun ReviewEntity.toSchedule() = ReviewSchedule(
+    dueDate = LocalDate.parse(dueDate),
+    intervalDays = intervalDays,
+    repetitions = repetitions,
+    lapses = lapses,
+)
+
+private fun SessionEntity.previousReviewEntity(cardId: CardId) = ReviewEntity(
+    cardId = cardId.value,
+    active = true,
+    addedAtEpochMillis = checkNotNull(previousReviewAddedAtEpochMillis),
+    dueDate = checkNotNull(previousReviewDueDate),
+    intervalDays = checkNotNull(previousReviewIntervalDays),
+    repetitions = checkNotNull(previousReviewRepetitions),
+    lapses = checkNotNull(previousReviewLapses),
 )
 
 private fun SessionEntity.toDomain() = StudySession(

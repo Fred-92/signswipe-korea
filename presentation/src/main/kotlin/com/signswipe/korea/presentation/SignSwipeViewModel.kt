@@ -120,7 +120,11 @@ class SignSwipeViewModel @Inject constructor(
 
     fun toggleSlow(value: Boolean) = updateSettings(state.value.settings.copy(slowPronunciation = value))
     fun toggleMotion(value: Boolean) = updateSettings(state.value.settings.copy(reduceMotion = value))
-    fun changeLocale(tag: String) = updateSettings(state.value.settings.copy(locale = LocaleTag(tag)))
+    fun changeLocale(tag: String) {
+        val settings = state.value.settings.copy(locale = LocaleTag(tag))
+        mutable.update { it.copy(settings = settings) }
+        updateSettings(settings)
+    }
 
     fun reset(confirmed: Boolean) = viewModelScope.launch {
         resetLocalData(confirmed).onSuccess { mutable.value = AppUiState(onboardingVisible = false, loading = false) }

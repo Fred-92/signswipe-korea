@@ -57,6 +57,14 @@ private val Canvas = Color(0xFFF5F7FB)
 @Composable
 fun SignSwipeApp(viewModel: SignSwipeViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsState()
+    LaunchedEffect(state.loading, state.settings.locale.value) {
+        if (!state.loading) {
+            val selectedLocale = state.settings.locale.value
+            if (AppCompatDelegate.getApplicationLocales().toLanguageTags() != selectedLocale) {
+                AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(selectedLocale))
+            }
+        }
+    }
     MaterialTheme(
         colorScheme = lightColorScheme(primary = Brand, secondary = Orange, background = Canvas, surface = Color.White),
         typography = Typography(titleLarge = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold)),
@@ -165,12 +173,7 @@ private fun HomeScreen(state: AppUiState, vm: SignSwipeViewModel) {
 
 @Composable
 private fun DeckCard(deck: Deck, modifier: Modifier, onClick: () -> Unit) {
-    val title = when (deck.id.value) {
-        "food" -> stringResource(R.string.deck_food)
-        "daily" -> stringResource(R.string.deck_daily)
-        "transit" -> stringResource(R.string.deck_transit)
-        else -> stringResource(R.string.deck_safety)
-    }
+    val title = localizedDeckTitle(deck.id)
     ElevatedCard(onClick = onClick, modifier = modifier.height(164.dp), shape = RoundedCornerShape(22.dp)) {
         Column(Modifier.padding(16.dp).fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween) {
             Text(when (deck.id.value) { "food" -> "🍲"; "daily" -> "🏪"; "transit" -> "🚇"; else -> "💊" }, fontSize = 28.sp)
@@ -190,7 +193,7 @@ private fun LearnScreen(state: AppUiState, vm: SignSwipeViewModel) {
         Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = vm::closeLesson) { Text("×", color = Color.White, fontSize = 28.sp) }
             Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.lesson_summary, session.deckId.value.replaceFirstChar { it.uppercase() }, session.orderedCards.size), color = Color.White, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.lesson_summary, localizedDeckTitle(session.deckId), session.orderedCards.size), color = Color.White, fontWeight = FontWeight.Bold)
                 LinearProgressIndicator(
                     progress = { session.currentIndex.toFloat() / session.orderedCards.size },
                     modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
@@ -201,7 +204,7 @@ private fun LearnScreen(state: AppUiState, vm: SignSwipeViewModel) {
             IconButton(onClick = vm::reportCard) { Text("···", color = Color.White, fontWeight = FontWeight.Black) }
         }
         if (current != null) {
-            StudyStack(state.cardStack, session.stage, state.settings.reduceMotion, vm, Modifier.weight(1f))
+            StudyStack(state.cardStack, session.stage, state.settings.locale, state.settings.reduceMotion, vm, Modifier.weight(1f))
             Row(
                 Modifier.fillMaxWidth().padding(12.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -213,6 +216,15 @@ private fun LearnScreen(state: AppUiState, vm: SignSwipeViewModel) {
         }
     }
     if (session.isComplete) CompleteSheet(session, vm)
+}
+
+@Composable
+private fun localizedDeckTitle(deckId: DeckId): String = when (deckId.value) {
+    "food" -> stringResource(R.string.deck_food)
+    "daily" -> stringResource(R.string.deck_daily)
+    "transit" -> stringResource(R.string.deck_transit)
+    "safety" -> stringResource(R.string.deck_safety)
+    else -> stringResource(R.string.review)
 }
 
 @Composable
@@ -229,21 +241,21 @@ private fun localizedMessage(key: String): String = when (key) {
 }
 
 @Composable
-private fun StudyStack(cards: List<SignCard>, stage: SessionStage, reduceMotion: Boolean, vm: SignSwipeViewModel, modifier: Modifier) {
+private fun StudyStack(cards: List<SignCard>, stage: SessionStage, locale: LocaleTag, reduceMotion: Boolean, vm: SignSwipeViewModel, modifier: Modifier) {
     BoxWithConstraints(modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
         cards.take(3).asReversed().forEachIndexed { reversedIndex, card ->
             val depth = cards.take(3).lastIndex - reversedIndex
             if (depth == 0) {
-                DraggableStudyCard(card, stage, reduceMotion, maxWidth, vm)
+                DraggableStudyCard(card, stage, locale, reduceMotion, maxWidth, vm)
             } else {
-                PhotoCard(card, stage = SessionStage.QUESTION, modifier = Modifier.fillMaxSize().padding(top = (depth * 10).dp, start = (depth * 7).dp, end = (depth * 7).dp).graphicsLayer { scaleX = 1f - depth * .035f; scaleY = scaleX }, vm = vm)
+                PhotoCard(card, stage = SessionStage.QUESTION, locale = locale, modifier = Modifier.fillMaxSize().padding(top = (depth * 10).dp, start = (depth * 7).dp, end = (depth * 7).dp).graphicsLayer { scaleX = 1f - depth * .035f; scaleY = scaleX }, vm = vm)
             }
         }
     }
 }
 
 @Composable
-private fun DraggableStudyCard(card: SignCard, stage: SessionStage, reduceMotion: Boolean, width: androidx.compose.ui.unit.Dp, vm: SignSwipeViewModel) {
+private fun DraggableStudyCard(card: SignCard, stage: SessionStage, locale: LocaleTag, reduceMotion: Boolean, width: androidx.compose.ui.unit.Dp, vm: SignSwipeViewModel) {
     var dragX by remember(card.id) { mutableFloatStateOf(0f) }
     val context = LocalContext.current
     val threshold = with(LocalDensity.current) { width.toPx() * .28f }
@@ -274,19 +286,19 @@ private fun DraggableStudyCard(card: SignCard, stage: SessionStage, reduceMotion
                 )
             },
     ) {
-        PhotoCard(card, stage, Modifier.fillMaxSize(), vm)
+        PhotoCard(card, stage, locale, Modifier.fillMaxSize(), vm)
         if (dragX > 20) SwipeStamp(stringResource(R.string.swipe_known), Brand, Alignment.TopStart)
         if (dragX < -20) SwipeStamp(stringResource(R.string.swipe_show), Orange, Alignment.TopEnd)
     }
 }
 
 @Composable
-private fun PhotoCard(card: SignCard, stage: SessionStage, modifier: Modifier, vm: SignSwipeViewModel) {
+private fun PhotoCard(card: SignCard, stage: SessionStage, locale: LocaleTag, modifier: Modifier, vm: SignSwipeViewModel) {
     ElevatedCard(modifier, shape = RoundedCornerShape(28.dp)) {
         Box(Modifier.fillMaxSize()) {
             AsyncImage(
                 model = "file:///android_asset/${card.imageAsset}",
-                contentDescription = "A Korean street scene with a sign",
+                contentDescription = stringResource(R.string.a11y_sign, card.korean),
                 modifier = Modifier.fillMaxSize(),
                 contentScale = androidx.compose.ui.layout.ContentScale.Crop,
             )
@@ -298,15 +310,15 @@ private fun PhotoCard(card: SignCard, stage: SessionStage, modifier: Modifier, v
                     Text(stringResource(R.string.question_hint), color = Color.White.copy(alpha = .82f))
                 }
             } else {
-                AnswerPanel(card, vm, Modifier.align(Alignment.BottomCenter))
+                AnswerPanel(card, locale, vm, Modifier.align(Alignment.BottomCenter))
             }
         }
     }
 }
 
 @Composable
-private fun AnswerPanel(card: SignCard, vm: SignSwipeViewModel, modifier: Modifier = Modifier) {
-    val content = card.content(card.localized.keys.first())
+private fun AnswerPanel(card: SignCard, locale: LocaleTag, vm: SignSwipeViewModel, modifier: Modifier = Modifier) {
+    val content = card.content(locale)
     Column(
         modifier.fillMaxWidth().fillMaxHeight(.72f)
             .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(Color.White)
@@ -502,7 +514,7 @@ private fun MeScreen(state: AppUiState, vm: SignSwipeViewModel) {
     )
 }
 
-@Composable private fun LanguageButton(tag: String, label: String, state: AppUiState, vm: SignSwipeViewModel) { FilterChip(selected = state.settings.locale.value == tag, onClick = { AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag)); vm.changeLocale(tag) }, label = { Text(label) }, modifier = Modifier.padding(end = 8.dp)) }
+@Composable private fun LanguageButton(tag: String, label: String, state: AppUiState, vm: SignSwipeViewModel) { FilterChip(selected = state.settings.locale.value == tag, onClick = { vm.changeLocale(tag) }, label = { Text(label) }, modifier = Modifier.padding(end = 8.dp)) }
 @Composable private fun SettingSwitch(label: String, checked: Boolean, onChecked: (Boolean) -> Unit) { Row(Modifier.fillMaxWidth().heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) { Text(label, Modifier.weight(1f)); Switch(checked, onChecked) } }
 @Composable private fun SettingsCard(content: @Composable ColumnScope.() -> Unit) { ElevatedCard(Modifier.fillMaxWidth()) { Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp), content = content) } }
 @Composable private fun Metric(label: String, value: String, modifier: Modifier) { ElevatedCard(modifier) { Column(Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) { Text(value, fontSize = 25.sp, fontWeight = FontWeight.Black); Text(label, fontSize = 11.sp, textAlign = TextAlign.Center) } } }
@@ -513,7 +525,7 @@ private fun MeScreen(state: AppUiState, vm: SignSwipeViewModel) {
 private fun Onboarding(onDismiss: () -> Unit) {
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Ink, Color(0xFF294B77)))), contentAlignment = Alignment.BottomCenter) {
         Column(Modifier.padding(28.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-            Text("서울 · SEOUL", color = Color.White.copy(alpha = .7f), fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.onboarding_location), color = Color.White.copy(alpha = .7f), fontWeight = FontWeight.Bold)
             Text(stringResource(R.string.onboarding_title), color = Color.White, fontSize = 40.sp, fontWeight = FontWeight.Black, lineHeight = 43.sp)
             Text(stringResource(R.string.onboarding_body), color = Color.White.copy(alpha = .82f), fontSize = 17.sp)
             Button(onDismiss, Modifier.fillMaxWidth().height(56.dp).testTag("onboarding_begin")) { Text(stringResource(R.string.begin), fontWeight = FontWeight.Bold) }

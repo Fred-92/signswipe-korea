@@ -15,7 +15,7 @@
     <string name="profile">学習状況</string><string name="learned">学習した数</string><string name="day_streak">連続日数</string><string name="weekly_activity">今週の学習</string>
     <string name="interface_language">表示言語</string><string name="english">English</string><string name="japanese">日本語</string><string name="slow_pronunciation">ゆっくり発音</string><string name="reduce_motion">動きを減らす</string><string name="typecast_voice">Typecast 韓国語音声・オフライン</string><string name="reset_data">学習データを初期化</string>
     <string name="account">任意のアカウント</string><string name="sign_in">匿名でログイン</string><string name="sign_out">ログアウト</string><string name="sync_now">今すぐ同期</string>
-    <string name="onboarding_title">街で本当に見る韓国語を学ぼう。</string><string name="onboarding_body">実際の看板をスワイプし、発音を聞き、分からない単語を復習に保存できます。</string><string name="begin">学習を始める</string><string name="skip">スキップ</string>
+    <string name="onboarding_location">ソウル · SEOUL</string><string name="onboarding_title">街で本当に見る韓国語を学ぼう。</string><string name="onboarding_body">実際の看板をスワイプし、発音を聞き、分からない単語を復習に保存できます。</string><string name="begin">学習を始める</string><string name="skip">スキップ</string>
     <string name="close">閉じる</string><string name="report">このカードを報告</string><string name="permission_needed">看板を撮影するにはカメラ権限が必要です。</string>
     <string name="learned_summary">看板を%1$d個学習</string><string name="streak_review_summary">%1$d日連続・復習%2$d個</string>
     <string name="lesson_summary">%1$s・%2$d枚</string><string name="swipe_known">分かる</string><string name="swipe_show">答えを見る</string>

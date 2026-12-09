@@ -1,6 +1,13 @@
 # Generated document preview and visual-QA artifacts
 work/rendered*/
 work/typecast-audio/
+work/presentation-*/
+work/permission.png
+work/signswipe-*.png
+
+# Keep only the final presentation in version control
+outputs/presentation/*
+!outputs/presentation/SignSwipe_Korea_발표자료_압축본_v3.pptx
 
 # Local runtime noise
 .DS_Store
